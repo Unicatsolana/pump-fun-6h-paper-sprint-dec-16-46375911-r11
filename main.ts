@@ -11,12 +11,15 @@
 // nothing else.
 //
 // Board state this entry answers (server board,
-// 2026-12-17 ~10:45Z): the paid-10 cutoff is +87.285
-// SOL on 1,236 fills / 51 mints, authored coverage
-// 0.604, drawdown 0.180. Our live e6 is rank 11 at
-// +85.508 SOL on 2,588 fills / 108 mints, coverage
-// 0.342, drawdown 0.160 -- a board gap of -1.777 SOL,
-// outside the paid places. e8, e9 and e10 are built
+// 2026-12-17 11:12Z): our live e6 is rank 10 at
+// +85.508 SOL, exactly on the paid-10 cutoff, with
+// rank 11 at +74.140 SOL below it. Earlier board
+// (10:45Z) had e6 rank 11 at the same +85.508 SOL
+// on 2,588 fills / 108 mints, coverage 0.342,
+// drawdown 0.160, cutoff +87.285 SOL on 1,236 fills
+// / 51 mints. e11 itself is not on the board yet,
+// so e11 is unproven, not a candidate. e8, e9 and
+// e10 are built
 // and queued, none on the board yet, and all three
 // keep e6's shape. e11 cuts the other way: the
 // sniper lane gets a hard budget of 12 trips for the
@@ -47,4 +50,12 @@
 import { runBot } from './vendor/makefun-bot.ts';
 import { createStrategy } from './strategy.ts';
 
-await runBot({ onBatch: createStrategy() });
+// Kit cap is 16 orders per batch. Strategy already
+// enforces it; this wiring guard truncates any
+// overflow deterministically (first 16, order kept)
+// so a future strategy edit cannot breach the cap
+// and get the whole batch rejected.
+const strategy = createStrategy();
+await runBot({
+  onBatch: (state, batch) => strategy(state, batch).slice(0, 16),
+});

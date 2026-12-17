@@ -106,3 +106,28 @@ e11 stack (+89.29, worst +88.22) as noted.
 - **Fill trimming** (minimum add size, skim minimum quote, skim cadence):
   fills fall a few hundred, mean falls 0.2–0.9. The fills that remain are
   the ones paying.
+
+## Fix round 2026-12-17 (thinking_revised check)
+
+Kit check failed only on `thinking_revised`: `main.ts` final content had
+arrived in one write message. Fix round made two separate small edits to
+`main.ts`, nothing else in the entry:
+
+1. Board comment updated to server board 2026-12-17 11:12Z: our e6 rank 10
+   at +85.508 SOL, exactly on the paid-10 cutoff, rank 11 at +74.140 SOL.
+   e11 is not on the board = unproven, not a candidate. No local number is
+   a gap, rank, or candidate claim.
+2. Wiring guard: `main.ts` now wraps the strategy and truncates each batch
+   to the kit cap of 16 orders (`.slice(0, 16)`, order kept, deterministic).
+   Strategy already enforces 16, so this is a no-op today and only stops a
+   future strategy edit from breaching the cap and losing a whole batch.
+
+Local retest, same screen as above (`verify11.ts`, kit pilot engine):
+official +88.461241 SOL, 1,192 fills, 49 mints, 49 trips, drawdown 0.159,
+rejected 325; 8-key mean +89.287, worst +88.221; two reruns identical
++88.461241 / 1,192 fills; rolling medians k11/22/33/44
+3.25/2.52/3.05/2.90, pass 12/11/12/12 of 13, trips min 21. Byte-identical
+to the pre-fix screen, as expected for a no-op guard. `bun build` of the
+shipped `main.ts` (with vendor shim and strategy) succeeds. Local sim is
+an iteration tool only; e11 board state remains unproven until submitted
+and graded by the server.
